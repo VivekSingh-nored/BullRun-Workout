@@ -6,6 +6,9 @@ It's a single-file web app called "The Bull Run" 📈. It’s been super helpful
 How to install it on your phone in 10 seconds:
 
 Tap the three vertical dots (menu) in the top-right corner.
+
 Tap "Add to Home screen" (or "Install app").
+
 A prompt will pop up showing a green "BULL" icon. Tap Add.
+
 It will now sit on your home screen and run exactly like a native app. Enjoy!
