@@ -9,6 +9,6 @@ Tap the three vertical dots (menu) in the top-right corner.
 
 Tap "Add to Home screen" (or "Install app").
 
-A prompt will pop up showing a green "BULL" icon. Tap Add.
+A prompt will pop up showing a "BULL" icon. Tap Add.
 
 It will now sit on your home screen and run exactly like a native app. Enjoy!
