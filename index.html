@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>The Bull Run</title>
+    <link rel="icon" sizes="192x192" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrjIN5MdRRKLAwXRulwvei8PCxWLRnPqATNg&s">
+    <link rel="apple-touch-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrjIN5MdRRKLAwXRulwvei8PCxWLRnPqATNg&s">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#121212">
+    <title>The Bull Run</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --bull-green: #00C805; /* Stock market up-trend green */
+            --bear-red: #FF5000;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+        }
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--bull-green);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+            color: var(--bull-green);
+        }
+        .header-btn {
+            background: var(--bull-green);
+            color: #000;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .day-selector {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px;
+            gap: 10px;
+            scrollbar-width: none;
+        }
+        .day-selector::-webkit-scrollbar { display: none; }
+        .day-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid #333;
+            padding: 10px 20px;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .day-btn.active {
+            background-color: var(--bull-green);
+            color: #000;
+            border-color: var(--bull-green);
+        }
+        .container-view {
+            padding: 15px;
+        }
+        .exercise-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border-left: 4px solid var(--bull-green);
+        }
+        .dashboard-card {
+            border-left: 4px solid var(--text-muted);
+        }
+        .exercise-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .exercise-stats {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .exercise-tip {
+            font-size: 13px;
+            color: #b0ffb3; 
+            background-color: rgba(0, 200, 5, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-style: italic;
+            line-height: 1.4;
+        }
+        .media-container {
+            width: 100%;
+            background-color: #121212; 
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+        .media-container img {
+            width: 100%;
+            height: auto; 
+            max-height: 280px; 
+            object-fit: contain; 
+            border-radius: 8px;
+        }
+        .btn-swap {
+            background-color: transparent;
+            color: var(--bull-green);
+            border: 1px solid var(--bull-green);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+        .btn-swap:active { background-color: rgba(0, 200, 5, 0.2); }
+        .rest-day {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+        }
+        
+        /* Dashboard Form Styles */
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: #121212;
+            color: white;
+            color-scheme: dark; /* Makes the date picker icon white */
+            font-size: 16px; /* Prevents iOS auto-zoom */
+        }
+        .btn-action {
+            background: var(--bull-green);
+            color: black;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .btn-action:active { opacity: 0.8; }
+        canvas {
+            background: #121212;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📈 The Bull Run</h1>
+        <button id="navBtn" class="header-btn" onclick="toggleView()">📊 Dashboard</button>
+    </header>
+
+    <div id="workoutView">
+        <div class="day-selector" id="dayTabs"></div>
+        <div class="container-view" id="workoutList"></div>
+    </div>
+
+    <div id="dashboardView" class="container-view" style="display: none;">
+        
+        <div class="exercise-card dashboard-card">
+            <div class="exercise-title">Take Profit Target (Goal)</div>
+            <div class="exercise-stats">Set your ideal weight in kg.</div>
+            <div class="form-group">
+                <input type="number" id="goalInput" class="form-input" placeholder="e.g. 78">
+                <button class="btn-action" onclick="saveGoal()">Set</button>
+            </div>
+        </div>
+
+        <div class="exercise-card dashboard-card">
+            <div class="exercise-title">Log Daily Weight</div>
+            <div class="form-group">
+                <input type="date" id="dateInput" class="form-input">
+                <input type="number" id="weightInput" class="form-input" step="0.1" placeholder="kg">
+            </div>
+            <button class="btn-action" style="width: 100%;" onclick="logWeight()">Log Entry</button>
+        </div>
+
+        <div class="exercise-card dashboard-card">
+            <div class="exercise-title">Performance Chart</div>
+            <canvas id="weightChart"></canvas>
+        </div>
+
+    </div>
+
+    <script>
+        // --- WORKOUT DATABASE ---
+        const plan = {
+            "Monday": {
+                name: "Push (Chest & Triceps)",
+                exercises: [
+                    { id: "m1", main: { name: "Machine Chest Press", sets: 3, reps: "8-12", url: "https://cdn.jefit.com/assets/img/exercises/gifs/178.gif", tip: "Keep your back flat against the pad and squeeze chest at the top." }, alt: { name: "Dumbbell Bench Press", sets: 3, reps: "8-12", url: "https://media1.popsugar-assets.com/files/thumbor/5RU9tiryWNMMtjF8wM7y5gKA2oI=/fit-in/792x446/top/filters:format_auto():upscale()/2018/07/13/600/n/1922729/tmp_Q1VwBd_62b1a8a6f268bc9f_IMB_7LY27h.GIF", tip: "Keep your elbows at a 45-degree angle to protect your shoulders." }, showAlt: false },
+                    { id: "m2", main: { name: "Pec Deck Machine Fly", sets: 3, reps: "12-15", url: "https://cdn.jefit.com/assets/img/exercises/gifs/45.gif", tip: "Keep a slight bend in your elbows and imagine hugging a giant tree." }, alt: { name: "Cable Crossovers", sets: 3, reps: "12-15", url: "https://sporium.net/wp-content/uploads/2020/11/cable-cross.gif", tip: "Cross your hands slightly at the bottom for a deeper chest contraction." }, showAlt: false },
+                    { id: "m3", main: { name: "Tricep Pushdown (Cable)", sets: 3, reps: "10-15", url: "https://i0.wp.com/www.strengthlog.com/wp-content/uploads/2020/03/triceps-pushdown-with-straight-handle.gif?fit=600%2C600&ssl=1", tip: "Pin your elbows to your sides. Only your forearms should move." }, alt: { name: "Overhead DB Tricep Ext", sets: 3, reps: "10-15", url: "https://i0.wp.com/post.healthline.com/wp-content/uploads/2021/09/HL-01.07b.OverheadTricepsExtensionWithDumbbells.gif?h=840", tip: "Keep your core tight and elbows pointing up, not flaring outward." }, showAlt: false }
+                ]
+            },
+            "Tuesday": {
+                name: "Pull (Back & Biceps)",
+                exercises: [
+                    { id: "tu1", main: { name: "Lat Pulldown Machine", sets: 3, reps: "8-12", url: "https://cdn.prod.website-files.com/66c501d753ae2a8c705375b6/67ed63d4f06195ec57fc37cc_LatPulldown.gif", tip: "Pull the bar down to your upper chest, squeezing your shoulder blades." }, alt: { name: "Assisted Pull-ups", sets: 3, reps: "8-12", url: "https://cdn.jefit.com/assets/img/exercises/gifs/1262.gif", tip: "Control the descent. Don't just drop down quickly." }, showAlt: false },
+                    { id: "tu2", main: { name: "Seated Cable Row", sets: 3, reps: "10-12", url: "https://www.strengthlog.com/wp-content/uploads/2020/03/cable-row-seated-narrow-grip.gif", tip: "Pull with your elbows, not your hands. Keep your chest up." }, alt: { name: "Seated Machine Row", sets: 3, reps: "10-12", url: "https://cdn.jefit.com/assets/img/exercises/gifs/820.gif", tip: "Keep your chest glued to the pad to fully isolate the back muscles." }, showAlt: false },
+                    { id: "tu3", main: { name: "Machine Preacher Curl", sets: 3, reps: "10-15", url: "https://cdn.jefit.com/assets/img/exercises/gifs/278.gif", tip: "Keep your armpits snug on the pad. Don't use momentum." }, alt: { name: "DB Hammer Curls", sets: 3, reps: "10-15", url: "https://www.strengthlog.com/wp-content/uploads/2020/02/Hammer-curl.gif", tip: "Keep wrists neutral and lift like you're drinking a glass of water." }, showAlt: false }
+                ]
+            },
+            "Wednesday": {
+                name: "Legs (Quads, Hams, Calves)",
+                exercises: [
+                    { id: "w1", main: { name: "Leg Press Machine", sets: 4, reps: "10-15", url: "https://www.verywellfit.com/thmb/0_4BPwSszzrmzmuVkQjwvYPYHXs=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/50-3498610-Leg-Press-GIF-7e720a89577d456db0bcb5dab2bd5d5f.gif", tip: "Do not completely lock out your knees at the top of the movement." }, alt: { name: "Barbell Squat", sets: 4, reps: "8-10", url: "https://cdn.jefit.com/assets/img/exercises/gifs/12.gif", tip: "Keep your chest up and push your knees outward as you descend." }, showAlt: false },
+                    { id: "w2", main: { name: "Seated Leg Extension", sets: 3, reps: "12-15", url: "https://cdn.jefit.com/assets/img/exercises/gifs/130.gif", tip: "Pause for a split second at the top to really squeeze the quads." }, alt: { name: "DB Goblet Squat", sets: 3, reps: "10-12", url: "https://barbend.com/wp-content/uploads/2022/06/goblet-squat-barbend-movement-gif-masters.gif", tip: "Keep the dumbbell tight to your chest and sink straight down." }, showAlt: false },
+                    { id: "w3", main: { name: "Lying Leg Curl", sets: 3, reps: "10-15", url: "https://cdn.jefit.com/assets/img/exercises/gifs/160.gif", tip: "Keep your hips pressed firmly flat into the bench pad as you curl." }, alt: { name: "Romanian Deadlift", sets: 3, reps: "10-12", url: "https://i0.wp.com/www.strengthlog.com/wp-content/uploads/2022/01/Romanian-deadlift.gif?fit=600%2C600&ssl=1", tip: "Keep a slight, stiff bend in the knees. Push hips back like closing a car door." }, showAlt: false },
+                    { id: "w4", main: { name: "Calf Raises on Leg Press", sets: 3, reps: "15-20", url: "https://i0.wp.com/www.strengthlog.com/wp-content/uploads/2025/10/calf-raise-in-leg-press.gif?fit=800%2C800&ssl=1", tip: "Pause at the bottom for a deep stretch before pushing up." }, alt: { name: "Standing Calf Raise", sets: 3, reps: "15-20", url: "https://i0.wp.com/www.strengthlog.com/wp-content/uploads/2020/03/calf-raise-standing.gif?fit=600%2C600&ssl=1", tip: "Push heavily through your big toe to fully engage the calf muscle." }, showAlt: false }
+                ]
+            },
+            "Thursday": { name: "Rest Day / Active Recovery", exercises: [] },
+            "Friday": {
+                name: "Shoulders & Core",
+                exercises: [
+                    { id: "f1", main: { name: "Machine Shoulder Press", sets: 3, reps: "8-12", url: "https://cdn.jefit.com/assets/img/exercises/gifs/46.gif", tip: "Don't bang the weights at the bottom. Keep constant tension." }, alt: { name: "Seated DB Press", sets: 3, reps: "8-12", url: "https://barbend.com/wp-content/uploads/2023/10/seated-dumbbell-shoulder-press-barbend-movement-gif-masters-2.gif", tip: "Keep dumbbells slightly in front of your head, not strictly to the sides." }, showAlt: false },
+                    { id: "f2", main: { name: "Cable Lateral Raise", sets: 4, reps: "12-15", url: "https://i0.wp.com/www.strengthlog.com/wp-content/uploads/2025/11/cable-lateral-raise.gif?resize=700%2C700&ssl=1", tip: "Lead the lift with your elbows and keep a slight bend in your arms." }, alt: { name: "DB Lateral Raise", sets: 4, reps: "12-15", url: "https://i0.wp.com/www.strengthlog.com/wp-content/uploads/2020/12/Dumbbell-Lateral-Raise.gif?fit=600%2C600&ssl=1", tip: "Tilt your pinkies slightly up at the top like pouring a pitcher of water." }, showAlt: false },
+                    { id: "f3", main: { name: "Machine Crunch", sets: 3, reps: "15-20", url: "https://www.strengthlog.com/wp-content/uploads/2020/03/machine-crunch.gif", tip: "Exhale sharply as you crunch. Pull with your abs, not your arms." }, alt: { name: "Cable Woodchoppers", sets: 3, reps: "12-15", url: "https://cdn.jefit.com/assets/img/exercises/gifs/744.gif", tip: "Pivot your back foot and rotate using your core, not just your shoulders." }, showAlt: false }
+                ]
+            },
+            "Saturday": {
+                name: "Full Body / Weak Points",
+                exercises: [
+                    { id: "s1", main: { name: "Cable Bicep Curls", sets: 3, reps: "10-12", url: "https://i0.wp.com/post.healthline.com/wp-content/uploads/2021/07/400x400_How_To_Rock_A_Cable_Curl_For_Maximum_Benefits_Cable_Curl.gif?w=1155&h=840", tip: "Keep your elbows locked at your sides. Only the forearms should move." }, alt: { name: "Barbell Curls", sets: 3, reps: "10-12", url: "https://www.strengthlog.com/wp-content/uploads/2020/12/Barbell-biceps-curl.gif", tip: "Don't use momentum from your back. Keep your posture perfectly strict." }, showAlt: false },
+                    { id: "s2", main: { name: "Tricep Dips (Assisted)", sets: 3, reps: "10-12", url: "https://cdn.jefit.com/assets/img/exercises/gifs/1261.gif", tip: "Keep your torso upright to hit the triceps. Leaning forward hits chest." }, alt: { name: "Skullcrushers", sets: 3, reps: "10-12", url: "https://www.onlinearcheryacademy.com/wp-content/uploads/2019/05/Recurve-Archery-Strength-Exercises-Skullcrushers-Dumbell.gif", tip: "Lower the weight to your forehead or slightly behind your head." }, showAlt: false },
+                    { id: "s3", main: { name: "Chest-Supported T-Bar Row", sets: 3, reps: "10-12", url: "https://assets.myworkouts.io/exercises-media/dKkEdqmLPDYWaTYtH/lying_t-bar_row_female_v5_gif_capoff.gif", tip: "Let your shoulders stretch forward at the bottom before pulling back." }, alt: { name: "Single Arm DB Row", sets: 3, reps: "10-12", url: "https://www.strengthlog.com/wp-content/uploads/2020/03/Dumbbell-Row.gif", tip: "Pull the dumbbell back towards your hip, not straight up to your chest." }, showAlt: false }
+                ]
+            },
+            "Sunday": { name: "Rest Day - Grow your portfolio", exercises: [] }
+        };
+
+        // --- UI & WORKOUT LOGIC ---
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        let currentDay = "Monday";
+        const todayIndex = new Date().getDay(); 
+        currentDay = todayIndex === 0 ? "Sunday" : days[todayIndex - 1];
+
+        function renderTabs() {
+            const tabsContainer = document.getElementById("dayTabs");
+            tabsContainer.innerHTML = "";
+            days.forEach(day => {
+                const btn = document.createElement("button");
+                btn.className = `day-btn ${day === currentDay ? "active" : ""}`;
+                btn.innerText = day;
+                btn.onclick = () => {
+                    currentDay = day;
+                    renderTabs();
+                    renderWorkouts();
+                };
+                tabsContainer.appendChild(btn);
+            });
+            const activeBtn = document.querySelector('.day-btn.active');
+            if(activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+
+        function toggleAlt(exerciseId) {
+            const dayData = plan[currentDay].exercises;
+            const ex = dayData.find(e => e.id === exerciseId);
+            if (ex) {
+                ex.showAlt = !ex.showAlt;
+                renderWorkouts();
+            }
+        }
+
+        function renderWorkouts() {
+            const container = document.getElementById("workoutList");
+            container.innerHTML = "";
+            const dayData = plan[currentDay];
+            
+            const title = document.createElement("h2");
+            title.style.color = "var(--text-muted)";
+            title.style.fontSize = "16px";
+            title.innerText = dayData.name;
+            container.appendChild(title);
+
+            if (dayData.exercises.length === 0) {
+                container.innerHTML += `<div class="rest-day">
+                    <h3>💤 Market is Closed</h3>
+                    <p>Rest and let your muscles compound.</p>
+                </div>`;
+                return;
+            }
+
+            dayData.exercises.forEach(ex => {
+                const activeData = ex.showAlt ? ex.alt : ex.main;
+                const card = document.createElement("div");
+                card.className = "exercise-card";
+                card.innerHTML = `
+                    <div class="exercise-title">${activeData.name} ${ex.showAlt ? '(Alt)' : ''}</div>
+                    <div class="exercise-stats">Target: ${activeData.sets} Sets x ${activeData.reps} Reps</div>
+                    <div class="exercise-tip">💡 Tip: ${activeData.tip}</div>
+                    <div class="media-container">
+                        <img src="${activeData.url}" alt="${activeData.name} demo">
+                    </div>
+                    <button class="btn-swap" onclick="toggleAlt('${ex.id}')">
+                        🔁 Swap to ${ex.showAlt ? ex.main.name : ex.alt.name}
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- DASHBOARD & TRACKING LOGIC ---
+        let weightLog = JSON.parse(localStorage.getItem('bullRunWeights')) || [];
+        let weightGoal = localStorage.getItem('bullRunGoal') || 78;
+        let chartInstance = null;
+
+        // Init Dashboard inputs
+        document.getElementById('dateInput').valueAsDate = new Date();
+        document.getElementById('goalInput').value = weightGoal;
+
+        function toggleView() {
+            const wView = document.getElementById('workoutView');
+            const dView = document.getElementById('dashboardView');
+            const navBtn = document.getElementById('navBtn');
+            
+            if (wView.style.display === 'none') {
+                wView.style.display = 'block';
+                dView.style.display = 'none';
+                navBtn.innerText = '📊 Dashboard';
+            } else {
+                wView.style.display = 'none';
+                dView.style.display = 'block';
+                navBtn.innerText = '🏋️ Workouts';
+                renderChart();
+            }
+        }
+
+        function saveGoal() {
+            const val = document.getElementById('goalInput').value;
+            if(!val) return;
+            weightGoal = val;
+            localStorage.setItem('bullRunGoal', weightGoal);
+            renderChart();
+        }
+
+        function logWeight() {
+            const date = document.getElementById('dateInput').value;
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            if(!date || isNaN(weight)) return alert('Please enter a valid weight.');
+
+            // Update if date exists, else push new entry
+            const existingIndex = weightLog.findIndex(w => w.date === date);
+            if(existingIndex >= 0) {
+                weightLog[existingIndex].weight = weight;
+            } else {
+                weightLog.push({ date, weight });
+            }
+            
+            // Sort chronologically
+            weightLog.sort((a, b) => new Date(a.date) - new Date(b.date));
+            localStorage.setItem('bullRunWeights', JSON.stringify(weightLog));
+            
+            document.getElementById('weightInput').value = ''; // clear input
+            renderChart();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            
+            const labels = weightLog.map(entry => entry.date);
+            const dataPoints = weightLog.map(entry => entry.weight);
+            const goalLine = weightLog.map(() => weightGoal); // Matches goal to every date plotted
+
+            if(chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Your Weight (kg)',
+                            data: dataPoints,
+                            borderColor: '#00C805',
+                            backgroundColor: 'rgba(0, 200, 5, 0.15)',
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#00C805',
+                        },
+                        {
+                            label: 'Take Profit Target',
+                            data: goalLine,
+                            borderColor: '#FF5000',
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            grid: { color: '#333' }
+                        },
+                        x: {
+                            grid: { color: '#333' }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#fff', font: {family: '-apple-system'} } }
+                    }
+                }
+            });
+        }
+
+        // Boot
+        renderTabs();
+        renderWorkouts();
+    </script>
+</body>
+</html>
